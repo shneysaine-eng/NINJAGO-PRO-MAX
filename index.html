@@ -100,7 +100,57 @@ function applyEquipment(){const pos=player.group.position.clone(),rot=player.gro
 const pet=new THREE.Group();const petBody=new THREE.Mesh(new THREE.SphereGeometry(.38,20,16),new THREE.MeshStandardMaterial({color:0x263c55,metalness:.5}));petBody.scale.set(.8,1.2,.8);petBody.position.y=.55;pet.add(petBody);const petEye=new THREE.MeshStandardMaterial({color:0x4affff,emissive:0x00baff,emissiveIntensity:2});for(const x of [-.1,.1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),petEye);e.position.set(x,.67,.46);pet.add(e);}scene.add(pet);pet.position.set(1.8,0,.3);
 const modes=['Battle Royale','Clash Squad','Survie','Tournoi','Histoire','Entraînement','Combat libre','Multijoueur'];let mode='Battle Royale';modes.forEach(m=>{const b=document.createElement('button');b.className='choice';b.textContent=m;b.onclick=()=>{mode=m;$('modeText').textContent='MODE : '+mode.toUpperCase();hide('modes');};$('modeGrid').appendChild(b);});
 Object.keys(colors).forEach(n=>{const b=document.createElement('button');b.className='choice';b.textContent=n;b.onclick=()=>{character=n;equippedArmor='gold';applyEquipment();$('characterName').textContent=n.toUpperCase();hide('characters');};$('characterGrid').appendChild(b);});
-window.showModes=()=>$('modes').classList.remove('hidden');window.showCharacters=()=>$('characters').classList.remove('hidden');window.hide=id=>$(id).classList.add('hidden');window.info=n=>{$('generalTitle').textContent=n;$('generalText').textContent='Bienvenue dans '+n+'.';$('general').classList.remove('hidden');};window.shop=()=>info('BOUTIQUE');
+window.showModes=()=>$('modes').classList.remove('hidden');window.showCharacters=()=>$('characters').classList.remove('hidden');window.hide=id=>$(id).classList.add('hidden');window.info=n=>{$('generalTitle').textContent=n;$('generalText').textContent='Bienvenue dans '+n+'.';$('general').classList.remove('hidden');};const diamondCostumes = [
+ {id:'gold',name:'Tenue dorée',emoji:'🥇',price:0},
+ {id:'red',name:'Tenue rouge',emoji:'🔴',price:60},
+ {id:'black',name:'Tenue noire',emoji:'⚫',price:90},
+ {id:'blue',name:'Tenue bleue',emoji:'🔵',price:120},
+ {id:'white',name:'Tenue blanche',emoji:'⚪',price:150},
+ {id:'legend',name:'Tenue légendaire',emoji:'✨',price:300}
+];
+
+function renderDiamondShop(){
+ const grid=$('diamondShopGrid');
+ grid.replaceChildren();
+
+ diamondCostumes.forEach(item=>{
+  const owned=ownedArmors.includes(item.id);
+  const equipped=equippedArmor===item.id;
+  const div=document.createElement('div');
+  div.className='item';
+
+  div.innerHTML=`
+   <div class="emoji">${item.emoji}</div>
+   <strong>${item.name}</strong>
+   <p>${item.price===0?'GRATUIT':'💎 '+item.price+' diamants'}</p>
+   <button>${equipped?'✓ ÉQUIPÉ':owned?'ÉQUIPER':'ACHETER'}</button>
+  `;
+
+  div.querySelector('button').onclick=()=>{
+   if(!owned){
+    if(diamonds<item.price){
+     notify('Pas assez de diamants !');
+     return;
+    }
+    diamonds-=item.price;
+    ownedArmors.push(item.id);
+   }
+
+   equippedArmor=item.id;
+   saveAll();
+   wallet();
+   applyEquipment();
+   renderDiamondShop();
+  };
+
+  grid.appendChild(div);
+ });
+}
+
+window.shop=()=>{
+ renderDiamondShop();
+ $('diamondShop').classList.remove('hidden');
+};
 const defaults={quality:'medium',music:true,sounds:true,sensitivity:5,cameraSensitivity:5,language:'fr',vibration:true};let gameSettings={...defaults};try{const s=JSON.parse(localStorage.getItem('ninjagoSettings')||'null');if(s)gameSettings={...defaults,...s};}catch(e){}
 function loadSettings(){['quality','language'].forEach(id=>$(id).value=gameSettings[id]);['music','sounds','vibration'].forEach(id=>$(id).checked=gameSettings[id]);['sensitivity','cameraSensitivity'].forEach(id=>$(id).value=gameSettings[id]);}
 window.openSettings=()=>{loadSettings();$('settings').classList.remove('hidden');};function applyGraphics(){const levels={low:.6,medium:1,high:1.5,ultra:2};renderer.setPixelRatio(Math.min(devicePixelRatio,levels[gameSettings.quality]||1));renderer.shadowMap.enabled=gameSettings.quality!=='low';renderer.setSize(innerWidth,innerHeight);}
