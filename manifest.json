@@ -1,0 +1,19 @@
+
+{
+  "name": "NINJAGO PRO MAX",
+  "short_name": "NINJAGO",
+  "description": "Jeu ninja 3D",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#071525",
+  "theme_color": "#071525",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
