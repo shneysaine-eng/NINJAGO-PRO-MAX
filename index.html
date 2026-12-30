@@ -7,6 +7,21 @@
 <title>NINJAGO PRO MAX</title>
 
 <style>
+ if(enemyHealth<=0){
+ playing=false;
+
+ setTimeout(()=>{
+  addRewards(100,5);
+
+  alert(
+   "VICTOIRE !\n"+
+   "🪙 +100 pièces\n"+
+   "💎 +5 diamants"
+  );
+
+  backLobby();
+ },250);
+ }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
  background:#071525;color:white;font-family:Arial;
