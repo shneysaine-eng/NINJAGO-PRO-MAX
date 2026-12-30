@@ -3,790 +3,553 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>NINJAGO PRO MAX</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#050b18;
+ color:white;
+ font-family:Arial,sans-serif;
+ overflow:hidden;
+ touch-action:none;
 }
-
-body {
-  font-family: Arial, sans-serif;
-  background: #050b16;
-  color: white;
-  overflow: hidden;
-  touch-action: none;
+#game{position:fixed;inset:0}
+canvas{display:block}
+.screen{
+ position:fixed;inset:0;z-index:5;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:center;
+ background:linear-gradient(180deg,#06152b88,#020611ed);
 }
-
-#game {
-  position: fixed;
-  inset: 0;
+.hidden{display:none!important}
+.logo{
+ font-size:clamp(35px,9vw,65px);
+ font-weight:1000;
+ text-align:center;
+ color:#00cfff;
+ text-shadow:0 0 20px #008cff;
 }
-
-canvas {
-  display: block;
+.subtitle{letter-spacing:5px;color:#a8dfff;margin:15px 0 30px}
+.menu{width:85%;max-width:340px;display:grid;gap:12px}
+button{
+ border:1px solid #00cfff;
+ background:linear-gradient(110deg,#06345d,#087ac1);
+ color:white;padding:15px;border-radius:10px;
+ font-weight:bold;font-size:14px;
 }
-
-.screen {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(
-    180deg,
-    rgba(1,5,15,.45),
-    rgba(1,5,15,.88)
-  );
-  padding: 20px;
+button:active{transform:scale(.95)}
+#fight{position:fixed;inset:0;z-index:3;pointer-events:none}
+.hud{
+ position:absolute;top:15px;left:12px;right:12px;
+ display:flex;justify-content:space-between;
 }
-
-.hidden {
-  display: none !important;
+.health{width:130px;height:12px;background:#222;border:1px solid white}
+.bar{height:100%;width:100%;background:#00e878}
+.enemybar{background:#ff3838}
+.controls{
+ position:absolute;bottom:20px;left:12px;right:12px;
+ display:flex;justify-content:space-between;align-items:end;
+ pointer-events:auto;
 }
-
-.logo {
-  font-size: clamp(32px, 8vw, 60px);
-  font-weight: 1000;
-  font-style: italic;
-  text-align: center;
-  color: #00d9ff;
-  text-shadow: 0 0 15px #007bff,
-               0 0 35px #0055ff;
-  margin-bottom: 10px;
+.joystick{
+ width:120px;height:120px;border-radius:50%;
+ background:#ffffff25;border:2px solid #ffffff80;
+ position:relative;
 }
-
-.subtitle {
-  color: #c3d6eb;
-  letter-spacing: 5px;
-  margin-bottom: 35px;
-  font-size: 12px;
+.stick{
+ width:48px;height:48px;border-radius:50%;
+ background:#00aaff;position:absolute;left:34px;top:34px;
 }
-
-.menu {
-  width: min(340px, 90vw);
-  display: grid;
-  gap: 12px;
-}
-
-button {
-  border: 1px solid #19caff;
-  background: linear-gradient(100deg,#07365e,#0756a1);
-  color: white;
-  padding: 15px;
-  border-radius: 9px;
-  font-weight: bold;
-  font-size: 15px;
-  cursor: pointer;
-  box-shadow: 0 0 12px #006aff55;
-}
-
-button:active {
-  transform: scale(.96);
-  background: #087fc9;
-}
-
-#fight {
-  position: fixed;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.hud {
-  position: absolute;
-  top: 15px;
-  left: 12px;
-  right: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.health {
-  width: 145px;
-  height: 13px;
-  background: #252b36;
-  border: 1px solid white;
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-#healthBar {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg,#00d879,#baff00);
-}
-
-#enemyBar {
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg,#ff3030,#ffb000);
-}
-
-.hud-name {
-  font-size: 11px;
-  margin-bottom: 5px;
-  font-weight: bold;
-}
-
-.controls {
-  position: absolute;
-  bottom: 25px;
-  left: 15px;
-  right: 15px;
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  pointer-events: auto;
-}
-
-.joystick {
-  width: 125px;
-  height: 125px;
-  border-radius: 50%;
-  background: #ffffff22;
-  border: 2px solid #ffffff77;
-  position: relative;
-  touch-action: none;
-}
-
-.stick {
-  position: absolute;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: #13aaff;
-  left: 35px;
-  top: 35px;
-  box-shadow: 0 0 15px #008cff;
-}
-
-.actions {
-  display: flex;
-  gap: 9px;
-  align-items: end;
-}
-
-.action {
-  border-radius: 50%;
-  width: 65px;
-  height: 65px;
-  padding: 5px;
-  background: #074e8cdd;
-  font-size: 11px;
-}
-
-.action.attack {
-  width: 78px;
-  height: 78px;
-  background: linear-gradient(135deg,#ff8c00,#db2020);
-  border-color: #ffcc00;
-}
-
-#pause {
-  position: absolute;
-  top: 65px;
-  right: 15px;
-  width: 45px;
-  height: 45px;
-  padding: 5px;
-}
-
-.info {
-  font-size: 12px;
-  color: #cbd8e8;
-  text-align: center;
-  margin-top: 20px;
-}
+.actions{display:flex;gap:7px;align-items:end}
+.action{border-radius:50%;width:62px;height:62px;padding:4px;font-size:10px}
+.attack{width:77px;height:77px;background:linear-gradient(135deg,#ff8b00,#c90000)}
+#pause{position:absolute;right:12px;top:55px;width:45px;padding:10px}
 </style>
 </head>
 
 <body>
-
 <div id="game"></div>
 
-<!-- MENU PRINCIPAL -->
 <section id="menu" class="screen">
-
-  <div class="logo">NINJAGO<br>PRO MAX</div>
-  <div class="subtitle">NINJA BATTLE WORLD</div>
-
-  <div class="menu">
-    <button onclick="startGame('Histoire')">⚔ JOUER</button>
-    <button onclick="startGame('Tournoi')">🏆 TOURNOI</button>
-    <button onclick="startGame('Survie')">🔥 SURVIE</button>
-    <button onclick="startGame('Combat libre')">🥷 COMBAT LIBRE</button>
-    <button onclick="startGame('Entraînement')">🎯 ENTRAÎNEMENT</button>
-    <button onclick="showOnline()">🌐 MULTIJOUEUR</button>
-  </div>
-
-  <div class="info">NINJAGO PRO MAX © 2026</div>
+ <div class="logo">NINJAGO<br>PRO MAX</div>
+ <div class="subtitle">NINJA BATTLE WORLD</div>
+ <div class="menu">
+  <button onclick="startGame('Histoire')">⚔ JOUER</button>
+  <button onclick="startGame('Tournoi')">🏆 TOURNOI</button>
+  <button onclick="startGame('Survie')">🔥 SURVIE</button>
+  <button onclick="startGame('Combat libre')">🥷 COMBAT LIBRE</button>
+  <button onclick="startGame('Entraînement')">🎯 ENTRAÎNEMENT</button>
+  <button onclick="online()">🌐 MULTIJOUEUR</button>
+ </div>
 </section>
 
-<!-- COMBAT -->
 <div id="fight" class="hidden">
-
-  <div class="hud">
-    <div>
-      <div class="hud-name">NINJA BLEU</div>
-      <div class="health"><div id="healthBar"></div></div>
-    </div>
-
-    <div style="text-align:right">
-      <div class="hud-name">ADVERSAIRE</div>
-      <div class="health"><div id="enemyBar"></div></div>
-    </div>
+ <div class="hud">
+  <div>NINJA BLEU<div class="health"><div class="bar" id="hp"></div></div></div>
+  <div style="text-align:right">ADVERSAIRE<div class="health"><div class="bar enemybar" id="ehp"></div></div></div>
+ </div>
+ <button id="pause" onclick="pauseGame()">Ⅱ</button>
+ <div class="controls">
+  <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
+  <div class="actions">
+   <button class="action" onclick="jump()">SAUT</button>
+   <button class="action" onclick="defend()">GARDE</button>
+   <button class="action attack" onclick="attack()">ATTAQUE</button>
   </div>
-
-  <button id="pause" onclick="pauseGame()">Ⅱ</button>
-
-  <div class="controls">
-
-    <div class="joystick" id="joystick">
-      <div class="stick" id="stick"></div>
-    </div>
-
-    <div class="actions">
-      <button class="action" onclick="jump()">SAUT</button>
-      <button class="action" onclick="defend()">DÉFENSE</button>
-      <button class="action attack" onclick="attack()">ATTAQUE</button>
-    </div>
-
-  </div>
+ </div>
 </div>
 
-<!-- PAUSE -->
 <section id="pauseMenu" class="screen hidden">
-  <div class="logo" style="font-size:35px">PAUSE</div>
-  <div class="menu">
-    <button onclick="resumeGame()">▶ CONTINUER</button>
-    <button onclick="backMenu()">⌂ MENU PRINCIPAL</button>
-  </div>
+ <div class="logo">PAUSE</div>
+ <div class="menu">
+  <button onclick="resumeGame()">CONTINUER</button>
+  <button onclick="backMenu()">MENU PRINCIPAL</button>
+ </div>
 </section>
 
 <script type="module">
-
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-/* SCÈNE 3D */
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x071426);
+scene.fog=new THREE.Fog(0x071426,15,55);
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x07172b);
-scene.fog = new THREE.Fog(0x07172b, 15, 65);
-
-const camera = new THREE.PerspectiveCamera(
-  65,
-  window.innerWidth/window.innerHeight,
-  0.1,
-  100
+const camera=new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,.1,100
 );
+camera.position.set(0,5,9);
 
-camera.position.set(0, 5, 10);
-
-const renderer = new THREE.WebGLRenderer({
-  antialias: true
-});
-
-renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-renderer.setSize(window.innerWidth,window.innerHeight);
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.25;
-
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.2;
 document.getElementById('game').appendChild(renderer.domElement);
 
-/* LUMIÈRES */
+scene.add(new THREE.HemisphereLight(0x9bcfff,0x172030,2));
 
-scene.add(new THREE.HemisphereLight(0x9bcaff,0x202030,2));
+const light=new THREE.DirectionalLight(0xffffff,3);
+light.position.set(5,12,7);
+light.castShadow=true;
+scene.add(light);
 
-const sun = new THREE.DirectionalLight(0xffffff,3);
-sun.position.set(5,12,8);
-sun.castShadow = true;
-scene.add(sun);
+const blueGlow=new THREE.PointLight(0x008cff,35,14);
+blueGlow.position.set(0,3,1);
+scene.add(blueGlow);
 
-/* ARÈNE */
+/* ARENE */
 
-const floor = new THREE.Mesh(
-  new THREE.CylinderGeometry(9,9,0.5,64),
-  new THREE.MeshStandardMaterial({
-    color:0x263c4d,
-    roughness:0.8
-  })
+const floor=new THREE.Mesh(
+ new THREE.CylinderGeometry(9,9,.5,64),
+ new THREE.MeshStandardMaterial({color:0x293d50,roughness:.8})
 );
-
-floor.position.y = -0.3;
-floor.receiveShadow = true;
+floor.position.y=-.3;
+floor.receiveShadow=true;
 scene.add(floor);
 
-const ring = new THREE.Mesh(
-  new THREE.TorusGeometry(8.5,0.12,12,80),
-  new THREE.MeshStandardMaterial({
-    color:0x00caff,
-    emissive:0x004cff,
-    emissiveIntensity:2
-  })
+const ring=new THREE.Mesh(
+ new THREE.TorusGeometry(8.5,.12,12,80),
+ new THREE.MeshStandardMaterial({
+  color:0x00cfff,emissive:0x0066ff,emissiveIntensity:2
+ })
 );
-
-ring.rotation.x = Math.PI/2;
-ring.position.y = 0.05;
+ring.rotation.x=Math.PI/2;
+ring.position.y=.03;
 scene.add(ring);
 
-/* DÉCOR */
-
 for(let i=0;i<24;i++){
-
-  const angle = i/24*Math.PI*2;
-
-  const pillar = new THREE.Mesh(
-    new THREE.BoxGeometry(0.6,3,0.6),
-    new THREE.MeshStandardMaterial({
-      color:0x243c56
-    })
-  );
-
-  pillar.position.set(
-    Math.cos(angle)*11,
-    1.5,
-    Math.sin(angle)*11
-  );
-
-  scene.add(pillar);
+ const a=i/24*Math.PI*2;
+ const p=new THREE.Mesh(
+  new THREE.BoxGeometry(.6,3,.6),
+  new THREE.MeshStandardMaterial({color:0x253d59})
+ );
+ p.position.set(Math.cos(a)*11,1.5,Math.sin(a)*11);
+ scene.add(p);
 }
 
-/* CRÉATION DU NINJA */
+/* PERSONNAGE NINJA AMELIORE */
 
-function createNinja(color){
+function createNinja(color,withSword=true){
 
-  const group = new THREE.Group();
+ const g=new THREE.Group();
 
-  const material = new THREE.MeshStandardMaterial({
-    color,
-    roughness:0.65
-  });
+ const suit=new THREE.MeshStandardMaterial({
+  color,roughness:.42,metalness:.25
+ });
+ const dark=new THREE.MeshStandardMaterial({
+  color:0x101a2a,metalness:.45,roughness:.4
+ });
+ const metal=new THREE.MeshStandardMaterial({
+  color:0x9abbd4,metalness:.8,roughness:.2
+ });
+ const gold=new THREE.MeshStandardMaterial({
+  color:0xffc52d,metalness:.7,roughness:.25
+ });
+ const glow=new THREE.MeshStandardMaterial({
+  color:0x30eaff,emissive:0x00aaff,emissiveIntensity:3
+ });
 
-  const dark = new THREE.MeshStandardMaterial({
-    color:0x111827
-  });
+ function part(geo,mat,x,y,z,parent=g){
+  const m=new THREE.Mesh(geo,mat);
+  m.position.set(x,y,z);
+  m.castShadow=true;
+  m.receiveShadow=true;
+  parent.add(m);
+  return m;
+ }
 
-  const skin = new THREE.MeshStandardMaterial({
-    color:0xe8b28b
-  });
+ // Torse et armure
+ part(new THREE.BoxGeometry(.85,1.05,.46),suit,0,1.65,0);
+ part(new THREE.BoxGeometry(.92,.17,.5),dark,0,1.13,0);
+ part(new THREE.BoxGeometry(.9,.22,.5),gold,0,1.05,0);
 
-  function part(geometry,mat,x,y,z){
+ // Armure pectorale
+ part(new THREE.BoxGeometry(.7,.52,.08),dark,0,1.75,.26);
+ part(new THREE.BoxGeometry(.12,.48,.09),gold,0,1.75,.32);
 
-    const mesh = new THREE.Mesh(geometry,mat);
+ // Tête et masque
+ part(new THREE.SphereGeometry(.4,24,24),suit,0,2.43,0);
+ part(new THREE.BoxGeometry(.65,.22,.12),dark,0,2.34,.34);
 
-    mesh.position.set(x,y,z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
+ // Yeux lumineux
+ part(new THREE.BoxGeometry(.12,.055,.035),glow,-.14,2.42,.4);
+ part(new THREE.BoxGeometry(.12,.055,.035),glow,.14,2.42,.4);
 
-    group.add(mesh);
+ // Bandeau
+ part(new THREE.BoxGeometry(.84,.15,.48),dark,0,2.72,0);
 
-    return mesh;
-  }
+ // Plaques d'épaules
+ part(new THREE.SphereGeometry(.27,16,12),metal,-.52,2.08,0);
+ part(new THREE.SphereGeometry(.27,16,12),metal,.52,2.08,0);
 
-  // Corps
-  part(new THREE.BoxGeometry(.9,1.1,.45),
-       material,0,1.6,0);
+ // Bras
+ const leftArm=part(new THREE.BoxGeometry(.25,.8,.3),suit,-.62,1.63,0);
+ const rightArm=part(new THREE.BoxGeometry(.25,.8,.3),suit,.62,1.63,0);
 
-  // Ceinture
-  part(new THREE.BoxGeometry(.95,.18,.5),
-       dark,0,1.15,0);
+ // Avant-bras
+ part(new THREE.BoxGeometry(.3,.35,.36),metal,-.62,1.25,.02);
+ part(new THREE.BoxGeometry(.3,.35,.36),metal,.62,1.25,.02);
 
-  // Tête
-  part(new THREE.SphereGeometry(.42,24,24),
-       material,0,2.45,0);
+ // Jambes
+ const leftLeg=part(new THREE.BoxGeometry(.34,.85,.4),dark,-.24,.52,0);
+ const rightLeg=part(new THREE.BoxGeometry(.34,.85,.4),dark,.24,.52,0);
 
-  // Visage
-  part(new THREE.BoxGeometry(.48,.15,.08),
-       skin,0,2.4,.38);
+ // Genouillères
+ part(new THREE.SphereGeometry(.19,16,12),metal,-.24,.68,.2);
+ part(new THREE.SphereGeometry(.19,16,12),metal,.24,.68,.2);
 
-  // Bandeau
-  part(new THREE.BoxGeometry(.85,.15,.5),
-       dark,0,2.7,0);
+ // Bottes
+ part(new THREE.BoxGeometry(.38,.2,.52),suit,-.24,.12,.08);
+ part(new THREE.BoxGeometry(.38,.2,.52),suit,.24,.12,.08);
 
-  // Yeux
-  part(new THREE.BoxGeometry(.07,.055,.04),
-       skin,-.12,2.42,.45);
+ // Epée
+ let sword=null;
+ if(withSword){
+  sword=new THREE.Group();
 
-  part(new THREE.BoxGeometry(.07,.055,.04),
-       skin,.12,2.42,.45);
+  part(new THREE.CylinderGeometry(.045,.055,.5,12),gold,0,0,0,sword);
+  part(new THREE.BoxGeometry(.09,.09,.7),dark,0,.28,0,sword);
+  part(new THREE.BoxGeometry(.09,1.05,.13),glow,0,.85,0,sword);
 
-  // Bras
-  const leftArm = part(
-    new THREE.BoxGeometry(.25,.85,.3),
-    material,-.62,1.65,0
+  const tip=part(
+   new THREE.ConeGeometry(.07,.2,4),
+   glow,0,1.45,0,sword
   );
+  tip.rotation.x=0;
 
-  const rightArm = part(
-    new THREE.BoxGeometry(.25,.85,.3),
-    material,.62,1.65,0
-  );
+  sword.position.set(.78,1.3,.05);
+  sword.rotation.z=-.8;
+  g.add(sword);
+ }
 
-  // Jambes
-  const leftLeg = part(
-    new THREE.BoxGeometry(.35,.9,.4),
-    dark,-.25,.55,0
-  );
+ // Aura
+ const aura=new THREE.PointLight(color,5,4);
+ aura.position.set(0,1.8,0);
+ g.add(aura);
 
-  const rightLeg = part(
-    new THREE.BoxGeometry(.35,.9,.4),
-    dark,.25,.55,0
-  );
-
-  return {
-    group,
-    leftArm,
-    rightArm,
-    leftLeg,
-    rightLeg
-  };
+ return {group:g,leftArm,rightArm,leftLeg,rightLeg,sword};
 }
 
-const player = createNinja(0x006eff);
+const player=createNinja(0x006eff,true);
 scene.add(player.group);
-player.group.position.z = 2;
+player.group.position.z=2;
 
-const enemy = createNinja(0xb51b20);
+const enemy=createNinja(0xb51c27,false);
 scene.add(enemy.group);
 enemy.group.position.set(0,0,-4);
-enemy.group.rotation.y = Math.PI;
+enemy.group.rotation.y=Math.PI;
 
-/* ÉTAT DU JEU */
+/* EFFETS ELECTRIQUES */
 
-let playing = false;
-let paused = false;
-let defending = false;
-let moving = false;
-let health = 100;
-let enemyHealth = 100;
-let velocityY = 0;
-let attackTimer = 0;
-let gameMode = '';
+const sparks=[];
 
-const keys = {};
+function lightning(){
 
-window.addEventListener('keydown',e=>{
-  keys[e.key.toLowerCase()] = true;
-});
+ const points=[];
+ const x=player.group.position.x;
+ const y=player.group.position.y+1.5;
+ const z=player.group.position.z;
 
-window.addEventListener('keyup',e=>{
-  keys[e.key.toLowerCase()] = false;
-});
+ let px=x,py=y,pz=z;
 
-/* JOYSTICK TACTILE */
+ for(let i=0;i<7;i++){
+  px+= (Math.random()-.5)*.7;
+  py+= (Math.random()-.5)*.8;
+  pz+= (Math.random()-.5)*.7;
+  points.push(new THREE.Vector3(px,py,pz));
+ }
 
-let joyX = 0;
-let joyY = 0;
+ const geo=new THREE.BufferGeometry().setFromPoints(points);
+ const mat=new THREE.LineBasicMaterial({
+  color:0x35eaff,transparent:true,opacity:1
+ });
 
-const joystick = document.getElementById('joystick');
-const stick = document.getElementById('stick');
+ const line=new THREE.Line(geo,mat);
+ scene.add(line);
+ sparks.push({line,life:.25});
+}
+
+/* ETAT */
+
+let playing=false,paused=false;
+let health=100,enemyHealth=100;
+let velocityY=0,attackTimer=0;
+let defending=false;
+let joyX=0,joyY=0;
+let gameMode='';
+const keys={};
+
+window.addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+window.addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+/* JOYSTICK */
+
+const joystick=document.getElementById('joystick');
+const stick=document.getElementById('stick');
 
 joystick.addEventListener('pointerdown',e=>{
-  joystick.setPointerCapture(e.pointerId);
-  moveStick(e);
+ joystick.setPointerCapture(e.pointerId);
+ moveStick(e);
 });
-
 joystick.addEventListener('pointermove',e=>{
-  if(e.buttons) moveStick(e);
+ if(e.buttons)moveStick(e);
 });
-
 joystick.addEventListener('pointerup',resetStick);
 joystick.addEventListener('pointercancel',resetStick);
 
 function moveStick(e){
-
-  const rect = joystick.getBoundingClientRect();
-
-  let x = e.clientX - rect.left - rect.width/2;
-  let y = e.clientY - rect.top - rect.height/2;
-
-  const max = 35;
-  const length = Math.hypot(x,y);
-
-  if(length>max){
-    x = x/length*max;
-    y = y/length*max;
-  }
-
-  joyX = x/max;
-  joyY = y/max;
-
-  stick.style.transform =
-    `translate(${x}px,${y}px)`;
+ const r=joystick.getBoundingClientRect();
+ let x=e.clientX-r.left-r.width/2;
+ let y=e.clientY-r.top-r.height/2;
+ const length=Math.hypot(x,y);
+ if(length>35){x=x/length*35;y=y/length*35;}
+ joyX=x/35;
+ joyY=y/35;
+ stick.style.transform=`translate(${x}px,${y}px)`;
 }
-
 function resetStick(){
-
-  joyX = 0;
-  joyY = 0;
-
-  stick.style.transform = 'translate(0,0)';
+ joyX=joyY=0;
+ stick.style.transform='translate(0,0)';
 }
 
-/* MODES */
+/* COMMANDES */
 
-window.startGame = function(mode){
+window.startGame=function(mode){
+ gameMode=mode;
+ playing=true;
+ paused=false;
+ health=100;
+ enemyHealth=100;
+ player.group.position.set(0,0,2);
+ enemy.group.position.set(0,0,-4);
+ document.getElementById('menu').classList.add('hidden');
+ document.getElementById('fight').classList.remove('hidden');
+ document.getElementById('pauseMenu').classList.add('hidden');
+ updateHUD();
+};
 
-  gameMode = mode;
-  playing = true;
-  paused = false;
+window.online=function(){
+ alert('Le mode en ligne sera ajouté avec un serveur multijoueur.');
+};
 
-  health = 100;
-  enemyHealth = 100;
+window.pauseGame=function(){
+ if(!playing)return;
+ paused=true;
+ document.getElementById('pauseMenu').classList.remove('hidden');
+};
 
-  player.group.position.set(0,0,2);
-  enemy.group.position.set(0,0,-4);
+window.resumeGame=function(){
+ paused=false;
+ document.getElementById('pauseMenu').classList.add('hidden');
+};
 
-  document.getElementById('menu').classList.add('hidden');
-  document.getElementById('pauseMenu').classList.add('hidden');
-  document.getElementById('fight').classList.remove('hidden');
+window.backMenu=function(){
+ playing=false;
+ paused=false;
+ document.getElementById('fight').classList.add('hidden');
+ document.getElementById('pauseMenu').classList.add('hidden');
+ document.getElementById('menu').classList.remove('hidden');
+};
 
+window.jump=function(){
+ if(playing&&!paused&&player.group.position.y<=0.01)
+ velocityY=6;
+};
+
+window.defend=function(){
+ if(!playing||paused)return;
+ defending=true;
+ setTimeout(()=>defending=false,600);
+};
+
+window.attack=function(){
+ if(!playing||paused||attackTimer>0)return;
+
+ attackTimer=.4;
+ lightning();
+
+ const distance=player.group.position.distanceTo(enemy.group.position);
+
+ if(distance<3){
+  enemyHealth=Math.max(0,enemyHealth-20);
   updateHUD();
-};
-
-window.showOnline = function(){
-
-  alert(
-    'Le mode multijoueur en ligne sera disponible après la création du serveur.'
-  );
-};
-
-window.pauseGame = function(){
-
-  if(!playing) return;
-
-  paused = true;
-
-  document.getElementById('pauseMenu').classList.remove('hidden');
-};
-
-window.resumeGame = function(){
-
-  paused = false;
-
-  document.getElementById('pauseMenu').classList.add('hidden');
-};
-
-window.backMenu = function(){
-
-  playing = false;
-  paused = false;
-
-  document.getElementById('pauseMenu').classList.add('hidden');
-  document.getElementById('fight').classList.add('hidden');
-  document.getElementById('menu').classList.remove('hidden');
-};
-
-/* COMBAT */
-
-window.attack = function(){
-
-  if(!playing || paused || attackTimer>0) return;
-
-  attackTimer = 0.35;
-
-  const distance = player.group.position.distanceTo(
-    enemy.group.position
-  );
-
-  if(distance<3){
-
-    enemyHealth = Math.max(0,enemyHealth-15);
-
-    updateHUD();
-
-    if(enemyHealth<=0){
-
-      playing = false;
-
-      setTimeout(()=>{
-        alert('VICTOIRE ! Tu as gagné le combat.');
-        backMenu();
-      },300);
-    }
+  if(enemyHealth<=0){
+   playing=false;
+   setTimeout(()=>{
+    alert('VICTOIRE ! Ninja Bleu gagne !');
+    backMenu();
+   },300);
   }
-};
-
-window.jump = function(){
-
-  if(!playing || paused) return;
-
-  if(player.group.position.y<=0.01){
-    velocityY = 6;
-  }
-};
-
-window.defend = function(){
-
-  if(!playing || paused) return;
-
-  defending = true;
-
-  setTimeout(()=>{
-    defending = false;
-  },600);
+ }
 };
 
 function updateHUD(){
-
-  document.getElementById('healthBar').style.width =
-    health+'%';
-
-  document.getElementById('enemyBar').style.width =
-    enemyHealth+'%';
+ document.getElementById('hp').style.width=health+'%';
+ document.getElementById('ehp').style.width=enemyHealth+'%';
 }
 
 /* ANIMATION */
 
-const clock = new THREE.Clock();
+const clock=new THREE.Clock();
 
 function animate(){
+ requestAnimationFrame(animate);
+ const dt=Math.min(clock.getDelta(),.04);
+ const time=clock.elapsedTime;
 
-  requestAnimationFrame(animate);
+ if(playing&&!paused){
 
-  const delta = Math.min(clock.getDelta(),0.04);
-  const time = clock.elapsedTime;
+  let x=joyX,z=joyY;
 
-  if(playing && !paused){
+  if(keys.a||keys.arrowleft)x=-1;
+  if(keys.d||keys.arrowright)x=1;
+  if(keys.w||keys.arrowup)z=-1;
+  if(keys.s||keys.arrowdown)z=1;
 
-    let x = joyX;
-    let z = joyY;
+  const moving=Math.abs(x)+Math.abs(z)>.1;
 
-    if(keys['arrowleft'] || keys['a']) x = -1;
-    if(keys['arrowright'] || keys['d']) x = 1;
-    if(keys['arrowup'] || keys['w']) z = -1;
-    if(keys['arrowdown'] || keys['s']) z = 1;
-
-    moving = Math.abs(x)+Math.abs(z)>0.1;
-
-    if(moving){
-
-      player.group.position.x += x*delta*4;
-      player.group.position.z += z*delta*4;
-
-      player.group.rotation.y =
-        Math.atan2(x,z)+Math.PI;
-    }
-
-    player.group.position.x =
-      THREE.MathUtils.clamp(
-        player.group.position.x,-7,7
-      );
-
-    player.group.position.z =
-      THREE.MathUtils.clamp(
-        player.group.position.z,-7,7
-      );
-
-    // Saut
-    if(player.group.position.y>0 || velocityY>0){
-
-      player.group.position.y += velocityY*delta;
-      velocityY -= 15*delta;
-
-      if(player.group.position.y<0){
-        player.group.position.y = 0;
-        velocityY = 0;
-      }
-    }
-
-    // Animation des bras
-    if(attackTimer>0){
-
-      attackTimer -= delta;
-
-      player.rightArm.rotation.x = -1.5;
-    }else{
-
-      player.rightArm.rotation.x = 0;
-    }
-
-    player.leftArm.rotation.x =
-      defending ? -1 : 0;
-
-    if(moving){
-
-      player.leftLeg.rotation.x =
-        Math.sin(time*10)*0.5;
-
-      player.rightLeg.rotation.x =
-        -Math.sin(time*10)*0.5;
-
-    }else{
-
-      player.leftLeg.rotation.x = 0;
-      player.rightLeg.rotation.x = 0;
-    }
-
-    // Adversaire
-    const dx =
-      player.group.position.x-enemy.group.position.x;
-
-    const dz =
-      player.group.position.z-enemy.group.position.z;
-
-    const distance = Math.hypot(dx,dz);
-
-    if(distance>1.8){
-
-      enemy.group.position.x +=
-        dx*delta*0.5;
-
-      enemy.group.position.z +=
-        dz*delta*0.5;
-    }
-
-    enemy.group.rotation.y =
-      Math.atan2(dx,dz)+Math.PI;
-
-    // Caméra derrière le joueur
-    const targetCamera = new THREE.Vector3(
-      player.group.position.x,
-      player.group.position.y+4,
-      player.group.position.z+7
-    );
-
-    camera.position.lerp(targetCamera,delta*3);
-
-    camera.lookAt(
-      player.group.position.x,
-      player.group.position.y+1,
-      player.group.position.z-1
-    );
+  if(moving){
+   player.group.position.x+=x*dt*4;
+   player.group.position.z+=z*dt*4;
+   player.group.rotation.y=Math.atan2(x,z)+Math.PI;
   }
 
-  renderer.render(scene,camera);
+  player.group.position.x=THREE.MathUtils.clamp(player.group.position.x,-7,7);
+  player.group.position.z=THREE.MathUtils.clamp(player.group.position.z,-7,7);
+
+  // Saut
+  if(player.group.position.y>0||velocityY>0){
+   player.group.position.y+=velocityY*dt;
+   velocityY-=15*dt;
+   if(player.group.position.y<0){
+    player.group.position.y=0;
+    velocityY=0;
+   }
+  }
+
+  // Animation de course
+  if(moving){
+   player.leftLeg.rotation.x=Math.sin(time*10)*.55;
+   player.rightLeg.rotation.x=-Math.sin(time*10)*.55;
+   player.leftArm.rotation.x=-Math.sin(time*10)*.4;
+   if(attackTimer<=0)player.rightArm.rotation.x=Math.sin(time*10)*.4;
+  }else{
+   player.leftLeg.rotation.x=0;
+   player.rightLeg.rotation.x=0;
+   player.leftArm.rotation.x=0;
+  }
+
+  // Attaque à l'épée
+  if(attackTimer>0){
+   attackTimer-=dt;
+   player.rightArm.rotation.x=-1.8;
+   if(player.sword){
+    player.sword.rotation.z=-1.8;
+   }
+  }else if(player.sword){
+   player.sword.rotation.z=-.8;
+   player.rightArm.rotation.x=0;
+  }
+
+  // Défense
+  if(defending){
+   player.leftArm.rotation.x=-1.4;
+  }
+
+  // Adversaire
+  const dx=player.group.position.x-enemy.group.position.x;
+  const dz=player.group.position.z-enemy.group.position.z;
+  const distance=Math.hypot(dx,dz);
+
+  if(distance>1.8){
+   enemy.group.position.x+=dx*dt*.5;
+   enemy.group.position.z+=dz*dt*.5;
+  }
+
+  enemy.group.rotation.y=Math.atan2(dx,dz)+Math.PI;
+
+  // Caméra
+  const target=new THREE.Vector3(
+   player.group.position.x,
+   player.group.position.y+4,
+   player.group.position.z+7
+  );
+
+  camera.position.lerp(target,dt*3);
+  camera.lookAt(
+   player.group.position.x,
+   player.group.position.y+1,
+   player.group.position.z-1
+  );
+ }
+
+ // Disparition des éclairs
+ for(let i=sparks.length-1;i>=0;i--){
+  sparks[i].life-=dt;
+  sparks[i].line.material.opacity=Math.max(0,sparks[i].life/.25);
+  if(sparks[i].life<=0){
+   scene.remove(sparks[i].line);
+   sparks[i].line.geometry.dispose();
+   sparks[i].line.material.dispose();
+   sparks.splice(i,1);
+  }
+ }
+
+ renderer.render(scene,camera);
 }
 
 animate();
 
-/* ADAPTATION MOBILE */
-
 window.addEventListener('resize',()=>{
-
-  camera.aspect =
-    window.innerWidth/window.innerHeight;
-
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-  );
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
-
 </script>
-
 </body>
 </html>
