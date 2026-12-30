@@ -7,21 +7,6 @@
 <title>NINJAGO PRO MAX</title>
 
 <style>
- if(enemyHealth<=0){
- playing=false;
-
- setTimeout(()=>{
-  addRewards(100,5);
-
-  alert(
-   "VICTOIRE !\n"+
-   "🪙 +50 pièces\n"+
-   "💎 +2 diamants"
-  );
-
-  backLobby();
- },250);
- }
 *{box-sizing:border-box;margin:0;padding:0}
 body{
  background:#071525;color:white;font-family:Arial;
@@ -165,7 +150,8 @@ canvas{display:block}
 .splash-loader{width:150px;height:5px;background:#19344a;border-radius:9px;overflow:hidden}
 .splash-loader span{display:block;height:100%;width:0;background:#38dcff;animation:splashLoad 10s linear forwards}
 @keyframes splashLoad{to{width:100%}}
-\n</style>
+
+</style>
  <link rel="icon" type="image/png" href="icon.png">
 </head>
 
@@ -326,7 +312,7 @@ canvas{display:block}
   <div>NINJA
    <div class="bar"><div class="fill" id="hp"></div></div>
   </div>
-  <div>ADVERSAIRE
+  <div><span id="enemyLabel">ADVERSAIRES : 4</span>
    <div class="bar"><div class="fill" id="ehp" style="background:red"></div></div>
   </div>
  </div>
@@ -717,38 +703,53 @@ window.resetSettings=function(){
 
 applyGraphics();
 
-/* COMBAT */
+/* COMBAT : GROUPE D'ADVERSAIRES */
 
-let enemy=null;
+let enemies=[];
 let playing=false;
 let health=100;
-let enemyHealth=100;
+let enemyHealth=400;
 let velocity=0;
 let attackTime=0;
-let enemyAttackTimer=1.2;
-let enemyAttackTime=0;
 let guard=false;
 let joyX=0,joyY=0;
 
-function makeEnemy(){
- enemy=makeNinja(0xb51c27);
- scene.add(enemy.group);
- enemy.group.position.set(0,0,-4);
- enemy.group.rotation.y=Math.PI;
+const enemyColors=[0xb51c27,0x2459d6,0x6b2c91,0x247a49];
+
+function makeEnemies(){
+ enemies=[];
+ const positions=[
+  [-3, -4],
+  [ 3, -4],
+  [-5, -1],
+  [ 5, -1]
+ ];
+
+ positions.forEach((pos,i)=>{
+  const bot=makeNinja(enemyColors[i]);
+  bot.group.position.set(pos[0],0,pos[1]);
+  bot.group.rotation.y=Math.PI;
+  bot.hp=100;
+  bot.attackTimer=1.2+i*.35;
+  bot.attackTime=0;
+  bot.speed=1.65+(i%2)*.2;
+  scene.add(bot.group);
+  enemies.push(bot);
+ });
 }
 
 window.startGame=function(){
  playing=true;
  health=100;
- enemyHealth=100;
- enemyAttackTimer=1.2;
- enemyAttackTime=0;
+ enemyHealth=400;
+ attackTime=0;
  guard=false;
+ velocity=0;
  player.group.position.set(0,0,2);
 
  scene.remove(pet);
- if(enemy)scene.remove(enemy.group);
- makeEnemy();
+ enemies.forEach(bot=>scene.remove(bot.group));
+ makeEnemies();
 
  document.getElementById('lobby').classList.add('hidden');
  document.getElementById('fight').classList.remove('hidden');
@@ -757,7 +758,8 @@ window.startGame=function(){
 
 window.backLobby=function(){
  playing=false;
- if(enemy)scene.remove(enemy.group);
+ enemies.forEach(bot=>scene.remove(bot.group));
+ enemies=[];
  scene.add(pet);
  player.group.position.set(0,0,0);
  camera.position.set(0,3.8,9);
@@ -770,14 +772,31 @@ window.attack=function(){
  if(!playing||attackTime>0)return;
  attackTime=.4;
 
- if(player.group.position.distanceTo(enemy.group.position)<3){
-  enemyHealth=Math.max(0,enemyHealth-20);
+ let target=null;
+ let nearest=3.2;
+
+ for(const bot of enemies){
+  if(bot.hp<=0)continue;
+  const d=player.group.position.distanceTo(bot.group.position);
+  if(d<nearest){
+   nearest=d;
+   target=bot;
+  }
+ }
+
+ if(target){
+  target.hp=Math.max(0,target.hp-25);
+  enemyHealth=Math.max(0,enemyHealth-25);
   updateBars();
 
-  if(enemyHealth<=0){
+  if(target.hp<=0){
+   scene.remove(target.group);
+  }
+
+  if(enemies.every(bot=>bot.hp<=0)){
    playing=false;
    setTimeout(()=>{
-    alert('VICTOIRE ! Tu as gagné le combat.');
+    alert('VICTOIRE ! Tu as vaincu les 4 adversaires.');
     backLobby();
    },250);
   }
@@ -796,7 +815,9 @@ window.defend=function(){
 
 function updateBars(){
  document.getElementById('hp').style.width=health+'%';
- document.getElementById('ehp').style.width=enemyHealth+'%';
+ document.getElementById('ehp').style.width=(enemyHealth/4)+'%';
+ const remaining=enemies.filter(bot=>bot.hp>0).length;
+ document.getElementById('enemyLabel').textContent='ADVERSAIRES : '+remaining;
 }
 
 /* JOYSTICK */
@@ -881,48 +902,50 @@ function animate(){
 
   player.leftArm.rotation.x=guard?-1.2:0;
 
-  if(enemy){
-   const dx=player.group.position.x-enemy.group.position.x;
-   const dz=player.group.position.z-enemy.group.position.z;
+  for(const bot of enemies){
+   if(bot.hp<=0)continue;
+
+   const dx=player.group.position.x-bot.group.position.x;
+   const dz=player.group.position.z-bot.group.position.z;
    const d=Math.hypot(dx,dz);
 
-   // L'adversaire poursuit le joueur et s'approche pour attaquer.
-   if(d>1.55){
-    const enemySpeed=2.15;
-    enemy.group.position.x+=(dx/d)*dt*enemySpeed;
-    enemy.group.position.z+=(dz/d)*dt*enemySpeed;
+   // Chaque adversaire poursuit le joueur.
+   if(d>1.65 && d>0.001){
+    bot.group.position.x+=(dx/d)*dt*bot.speed;
+    bot.group.position.z+=(dz/d)*dt*bot.speed;
    }
 
-   enemy.group.position.x=THREE.MathUtils.clamp(enemy.group.position.x,-7,7);
-   enemy.group.position.z=THREE.MathUtils.clamp(enemy.group.position.z,-7,7);
-   enemy.group.rotation.y=Math.atan2(dx,dz)+Math.PI;
+   bot.group.position.x=THREE.MathUtils.clamp(bot.group.position.x,-7,7);
+   bot.group.position.z=THREE.MathUtils.clamp(bot.group.position.z,-7,7);
+   bot.group.rotation.y=Math.atan2(dx,dz)+Math.PI;
 
-   // L'adversaire attaque régulièrement quand il est assez proche.
-   enemyAttackTimer-=dt;
-   if(d<2.05 && enemyAttackTimer<=0){
-    enemyAttackTimer=1.15;
-    enemyAttackTime=.32;
+   // Chaque adversaire possède son propre délai d'attaque.
+   bot.attackTimer-=dt;
+   if(d<2.05 && bot.attackTimer<=0){
+    bot.attackTimer=2.2;
+    bot.attackTime=.32;
 
-    const damage=guard ? 5 : 15;
+    const damage=guard ? 3 : 8;
     health=Math.max(0,health-damage);
     updateBars();
 
     if(health<=0){
      playing=false;
      setTimeout(()=>{
-      alert('DÉFAITE ! Ton ninja a perdu. Réessaie le combat.');
+      alert('DÉFAITE ! Les adversaires ont gagné. Réessaie !');
       backLobby();
      },250);
+     break;
     }
    }
 
-   if(enemyAttackTime>0){
-    enemyAttackTime-=dt;
-    enemy.rightArm.rotation.x=-1.35;
-    enemy.sword.rotation.z=-1.8;
+   if(bot.attackTime>0){
+    bot.attackTime-=dt;
+    bot.rightArm.rotation.x=-1.35;
+    bot.sword.rotation.z=-1.8;
    }else{
-    enemy.rightArm.rotation.x=0;
-    enemy.sword.rotation.z=-.8;
+    bot.rightArm.rotation.x=0;
+    bot.sword.rotation.z=-.8;
    }
   }
 
