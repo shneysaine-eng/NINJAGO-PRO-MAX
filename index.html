@@ -451,79 +451,141 @@ function makeNinja(color){
  const g=new THREE.Group();
 
  const suit=new THREE.MeshStandardMaterial({
-  color,roughness:.38,metalness:.2
+  color,roughness:.58,metalness:.12
  });
- const dark=new THREE.MeshStandardMaterial({color:0x101b2b});
+ const suitDark=new THREE.MeshStandardMaterial({
+  color:new THREE.Color(color).multiplyScalar(.48),
+  roughness:.65,metalness:.08
+ });
+ const black=new THREE.MeshStandardMaterial({
+  color:0x101722,roughness:.82
+ });
+ const cloth=new THREE.MeshStandardMaterial({
+  color:0x172638,roughness:.9
+ });
  const metal=new THREE.MeshStandardMaterial({
-  color:0xa9c5dc,metalness:.8,roughness:.2
+  color:0xa9c5dc,metalness:.72,roughness:.28
  });
  const gold=new THREE.MeshStandardMaterial({
-  color:0xd6a529,metalness:.7
+  color:0xd6a529,metalness:.68,roughness:.3
  });
  const glow=new THREE.MeshStandardMaterial({
-  color:0x50eaff,emissive:0x00aaff,emissiveIntensity:2
+  color:0x50eaff,emissive:0x00aaff,emissiveIntensity:1.5,
+  metalness:.25,roughness:.25
  });
 
- function part(geo,mat,x,y,z,parent=g){
+ function part(geo,mat,x,y,z,parent=g,scale=null){
   const m=new THREE.Mesh(geo,mat);
   m.position.set(x,y,z);
+  if(scale)m.scale.set(scale[0],scale[1],scale[2]);
   m.castShadow=true;
+  m.receiveShadow=true;
   parent.add(m);
   return m;
  }
 
- part(new THREE.CapsuleGeometry(.43,.65,8,16),suit,0,1.55,0);
- part(new THREE.SphereGeometry(.43,24,16),metal,0,1.8,.12);
- part(new THREE.BoxGeometry(.13,.55,.12),gold,0,1.65,.43);
- part(new THREE.BoxGeometry(.78,.14,.49),dark,0,1.12,0);
+ // Torse : couches de tissu et plastron d'armure.
+ part(new THREE.CapsuleGeometry(.39,.62,8,18),suit,0,1.55,0);
+ part(new THREE.BoxGeometry(.58,.42,.12),suitDark,0,1.72,.34);
+ part(new THREE.BoxGeometry(.52,.13,.14),black,0,1.38,.36);
+ part(new THREE.BoxGeometry(.68,.12,.5),black,0,1.13,0);
+ part(new THREE.BoxGeometry(.72,.1,.48),gold,0,1.12,.02);
+ part(new THREE.OctahedronGeometry(.105),glow,0,1.13,.31);
 
- part(new THREE.SphereGeometry(.39,32,24),suit,0,2.5,0);
- part(new THREE.SphereGeometry(.4,32,20,0,Math.PI*2,0,Math.PI*.5),
- dark,0,2.63,0);
+ // Col haut et foulard autour du cou.
+ part(new THREE.CylinderGeometry(.23,.27,.2,20),black,0,2.02,0);
+ const scarf=part(new THREE.TorusGeometry(.27,.075,10,28),suitDark,0,2.02,0);
+ scarf.rotation.x=Math.PI/2;
+ const scarfTail=part(new THREE.BoxGeometry(.16,.52,.08),suit, -.27,1.82,-.24);
+ scarfTail.rotation.z=-.32;
 
- part(new THREE.SphereGeometry(.34,24,12,0,Math.PI*2,0,Math.PI*.4),
- dark,0,2.35,.12);
+ // Tête avec capuche, masque et bandeau frontal.
+ part(new THREE.SphereGeometry(.34,32,24),suit,0,2.42,0,[0,0,0]);
+ part(new THREE.SphereGeometry(.365,32,24),suitDark,0,2.48,-.025,[.98,1.02,.98]);
+ part(new THREE.BoxGeometry(.58,.17,.18),black,0,2.48,.3);
+ part(new THREE.BoxGeometry(.52,.12,.08),gold,0,2.66,.28);
+ part(new THREE.BoxGeometry(.5,.18,.12),cloth,0,2.27,.29);
 
- part(new THREE.SphereGeometry(.045,12,12),glow,-.14,2.45,.34);
- part(new THREE.SphereGeometry(.045,12,12),glow,.14,2.45,.34);
+ // Yeux expressifs et sourcils sous le masque.
+ const eyeMat=new THREE.MeshStandardMaterial({
+  color:0xe9fbff,emissive:0x1b8db0,emissiveIntensity:.65,
+  roughness:.3
+ });
+ for(const x of [-.135,.135]){
+  const eye=part(new THREE.SphereGeometry(.065,16,12),eyeMat,x,2.43,.365);
+  eye.scale.set(1.35,.55,.45);
+  const brow=part(new THREE.BoxGeometry(.15,.045,.06),black,x,2.52,.37);
+  brow.rotation.z=x<0?-.12:.12;
+ }
+ // Petites plaques latérales de la capuche.
+ for(const x of [-1,1]){
+  const ear=part(new THREE.SphereGeometry(.13,16,12),suitDark,x*.32,2.4,0);
+  ear.scale.set(.55,1,.8);
+ }
 
- part(new THREE.SphereGeometry(.25,20,16),metal,-.52,2.02,0);
- part(new THREE.SphereGeometry(.25,20,16),metal,.52,2.02,0);
+ // Épaulières.
+ for(const x of [-.53,.53]){
+  const shoulder=part(new THREE.SphereGeometry(.22,20,16),metal,x,1.98,0);
+  shoulder.scale.set(1.15,.8,1.1);
+  part(new THREE.BoxGeometry(.22,.1,.25),gold,x,1.98,.12);
+ }
 
+ // Bras articulés : épaule, avant-bras et gantelets.
  const leftArm=new THREE.Group();
- leftArm.position.set(-.58,1.95,0);
+ leftArm.position.set(-.58,1.92,0);
  g.add(leftArm);
- part(new THREE.CapsuleGeometry(.12,.48,6,12),suit,0,-.3,0,leftArm);
- part(new THREE.SphereGeometry(.14,16,12),dark,0,-.65,.04,leftArm);
+ part(new THREE.CapsuleGeometry(.135,.42,8,14),suit,0,-.28,0,leftArm);
+ part(new THREE.SphereGeometry(.145,16,12),suitDark,0,-.53,.02,leftArm);
+ part(new THREE.CapsuleGeometry(.12,.3,6,12),black,0,-.68,.035,leftArm);
+ part(new THREE.SphereGeometry(.14,16,12),metal,0,-.88,.08,leftArm);
 
  const rightArm=new THREE.Group();
- rightArm.position.set(.58,1.95,0);
+ rightArm.position.set(.58,1.92,0);
  g.add(rightArm);
- part(new THREE.CapsuleGeometry(.12,.48,6,12),suit,0,-.3,0,rightArm);
- part(new THREE.SphereGeometry(.14,16,12),dark,0,-.65,.04,rightArm);
+ part(new THREE.CapsuleGeometry(.135,.42,8,14),suit,0,-.28,0,rightArm);
+ part(new THREE.SphereGeometry(.145,16,12),suitDark,0,-.53,.02,rightArm);
+ part(new THREE.CapsuleGeometry(.12,.3,6,12),black,0,-.68,.035,rightArm);
+ part(new THREE.SphereGeometry(.14,16,12),metal,0,-.88,.08,rightArm);
 
+ // Jambes et bottes séparées pour donner une silhouette plus humaine.
  const leftLeg=new THREE.Group();
- leftLeg.position.set(-.23,.95,0);
+ leftLeg.position.set(-.23,1.02,0);
  g.add(leftLeg);
- part(new THREE.CapsuleGeometry(.17,.53,6,12),dark,0,-.35,0,leftLeg);
- part(new THREE.SphereGeometry(.2,16,12),suit,0,-.72,.12,leftLeg);
+ part(new THREE.CapsuleGeometry(.17,.48,8,14),suitDark,0,-.32,0,leftLeg);
+ part(new THREE.BoxGeometry(.27,.12,.3),gold,0,-.22,.14,leftLeg);
+ part(new THREE.CapsuleGeometry(.16,.27,8,14),black,0,-.68,.01,leftLeg);
+ part(new THREE.BoxGeometry(.31,.16,.48),suit,0,-.91,.13,leftLeg);
 
  const rightLeg=new THREE.Group();
- rightLeg.position.set(.23,.95,0);
+ rightLeg.position.set(.23,1.02,0);
  g.add(rightLeg);
- part(new THREE.CapsuleGeometry(.17,.53,6,12),dark,0,-.35,0,rightLeg);
- part(new THREE.SphereGeometry(.2,16,12),suit,0,-.72,.12,rightLeg);
+ part(new THREE.CapsuleGeometry(.17,.48,8,14),suitDark,0,-.32,0,rightLeg);
+ part(new THREE.BoxGeometry(.27,.12,.3),gold,0,-.22,.14,rightLeg);
+ part(new THREE.CapsuleGeometry(.16,.27,8,14),black,0,-.68,.01,rightLeg);
+ part(new THREE.BoxGeometry(.31,.16,.48),suit,0,-.91,.13,rightLeg);
 
- part(new THREE.BoxGeometry(.95,.16,.5),gold,0,1.1,0);
- part(new THREE.OctahedronGeometry(.12),glow,0,1.1,.3);
+ // Ceinture et plaques de protection.
+ part(new THREE.BoxGeometry(.78,.13,.48),black,0,1.12,0);
+ part(new THREE.BoxGeometry(.2,.16,.08),gold,0,1.12,.27);
+ for(const x of [-.39,.39]){
+  const plate=part(new THREE.BoxGeometry(.16,.27,.12),metal,x,1.43,.31);
+  plate.rotation.z=x<0?-.12:.12;
+ }
 
+ // Épée avec poignée, garde et lame.
  const sword=new THREE.Group();
- part(new THREE.CylinderGeometry(.045,.05,.5,12),gold,0,0,0,sword);
- part(new THREE.BoxGeometry(.1,.9,.13),glow,0,.65,0,sword);
- part(new THREE.ConeGeometry(.08,.22,4),glow,0,1.2,0,sword);
- sword.position.set(.8,1.35,.1);
+ part(new THREE.CylinderGeometry(.045,.05,.42,12),black,0,-.04,0,sword);
+ part(new THREE.BoxGeometry(.12,.075,.16),gold,0,.2,0,sword);
+ const blade=part(new THREE.BoxGeometry(.095,.78,.055),metal,0,.62,0,sword);
+ blade.rotation.z=.03;
+ part(new THREE.ConeGeometry(.07,.2,4),glow,0,1.11,0,sword);
+ part(new THREE.BoxGeometry(.035,.58,.065),glow,0,.62,.035,sword);
+ sword.position.set(.8,1.32,.12);
  sword.rotation.z=-.8;
  g.add(sword);
+
+ // Proportions générales légèrement plus réalistes.
+ g.scale.setScalar(1.02);
 
  return {group:g,leftArm,rightArm,leftLeg,rightLeg,sword};
 }
