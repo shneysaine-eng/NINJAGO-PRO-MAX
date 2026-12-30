@@ -697,6 +697,8 @@ let health=100;
 let enemyHealth=100;
 let velocity=0;
 let attackTime=0;
+let enemyAttackTimer=1.2;
+let enemyAttackTime=0;
 let guard=false;
 let joyX=0,joyY=0;
 
@@ -711,6 +713,9 @@ window.startGame=function(){
  playing=true;
  health=100;
  enemyHealth=100;
+ enemyAttackTimer=1.2;
+ enemyAttackTime=0;
+ guard=false;
  player.group.position.set(0,0,2);
 
  scene.remove(pet);
@@ -744,7 +749,7 @@ window.attack=function(){
   if(enemyHealth<=0){
    playing=false;
    setTimeout(()=>{
-    alert('VICTOIRE !');
+    alert('VICTOIRE ! Tu as gagné le combat.');
     backLobby();
    },250);
   }
@@ -853,12 +858,44 @@ function animate(){
    const dz=player.group.position.z-enemy.group.position.z;
    const d=Math.hypot(dx,dz);
 
-   if(d>1.8){
-    enemy.group.position.x+=dx*dt*.5;
-    enemy.group.position.z+=dz*dt*.5;
+   // L'adversaire poursuit le joueur et s'approche pour attaquer.
+   if(d>1.55){
+    const enemySpeed=2.15;
+    enemy.group.position.x+=(dx/d)*dt*enemySpeed;
+    enemy.group.position.z+=(dz/d)*dt*enemySpeed;
    }
 
+   enemy.group.position.x=THREE.MathUtils.clamp(enemy.group.position.x,-7,7);
+   enemy.group.position.z=THREE.MathUtils.clamp(enemy.group.position.z,-7,7);
    enemy.group.rotation.y=Math.atan2(dx,dz)+Math.PI;
+
+   // L'adversaire attaque régulièrement quand il est assez proche.
+   enemyAttackTimer-=dt;
+   if(d<2.05 && enemyAttackTimer<=0){
+    enemyAttackTimer=1.15;
+    enemyAttackTime=.32;
+
+    const damage=guard ? 5 : 15;
+    health=Math.max(0,health-damage);
+    updateBars();
+
+    if(health<=0){
+     playing=false;
+     setTimeout(()=>{
+      alert('DÉFAITE ! Ton ninja a perdu. Réessaie le combat.');
+      backLobby();
+     },250);
+    }
+   }
+
+   if(enemyAttackTime>0){
+    enemyAttackTime-=dt;
+    enemy.rightArm.rotation.x=-1.35;
+    enemy.sword.rotation.z=-1.8;
+   }else{
+    enemy.rightArm.rotation.x=0;
+    enemy.sword.rotation.z=-.8;
+   }
   }
 
   camera.position.lerp(new THREE.Vector3(
