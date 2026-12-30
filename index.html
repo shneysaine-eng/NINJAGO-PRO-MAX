@@ -15,8 +15,8 @@
 
   alert(
    "VICTOIRE !\n"+
-   "🪙 +100 pièces\n"+
-   "💎 +5 diamants"
+   "🪙 +50 pièces\n"+
+   "💎 +2 diamants"
   );
 
   backLobby();
@@ -145,11 +145,38 @@ canvas{display:block}
  padding:2px;font-size:9px
 }
 .actions .hit{width:72px;height:72px;background:#d82b19}
-</style>
+
+#splashScreen{
+ position:fixed;inset:0;z-index:99999;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:18px;text-align:center;
+ background:radial-gradient(circle at center,#123b5b 0%,#071525 65%,#020812 100%);
+ opacity:1;visibility:visible;
+ transition:opacity .45s ease,visibility .45s ease;
+}
+#splashScreen.splash-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#splashScreen img{
+ width:min(48vw,220px);height:min(48vw,220px);
+ object-fit:contain;border-radius:24px;
+ filter:drop-shadow(0 0 24px #21cfff);
+}
+#splashScreen h1{font-size:clamp(22px,5vw,34px);color:#49e6ff;letter-spacing:2px}
+#splashScreen p{font-size:13px;color:#c8eaff;letter-spacing:3px}
+.splash-loader{width:150px;height:5px;background:#19344a;border-radius:9px;overflow:hidden}
+.splash-loader span{display:block;height:100%;width:0;background:#38dcff;animation:splashLoad 10s linear forwards}
+@keyframes splashLoad{to{width:100%}}
+\n</style>
  <link rel="icon" type="image/png" href="icon.png">
 </head>
 
-<body>
+<body>\n
+<div id="splashScreen" aria-label="Écran de démarrage NINJAGO PRO MAX">
+ <img src="icon.png" alt="Logo NINJAGO PRO MAX">
+ <h1>NINJAGO PRO MAX</h1>
+ <p>PRÉPARATION DU JEU...</p>
+ <div class="splash-loader"><span></span></div>
+</div>
+
 
 <div id="scene"></div>
 
@@ -945,5 +972,15 @@ if ("serviceWorker" in navigator) {
 }
 </script>
  
-</body>
+
+<script>
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    const splash = document.getElementById("splashScreen");
+    if (splash) splash.classList.add("splash-hidden");
+    setTimeout(() => splash && splash.remove(), 500);
+  }, 10000);
+});
+</script>
+\n</body>
 </html>
