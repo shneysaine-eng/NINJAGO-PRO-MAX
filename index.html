@@ -144,8 +144,8 @@ canvas{display:block}
 <header class="top">
  <div class="brand">🥷 NINJAGO PRO MAX</div>
  <div class="wallet">
-  <div class="money">🪙 <span id="coins">5000</span></div>
-  <div class="money">💎 <span id="diamonds">100</span></div>
+<div class="money">🪙 <span id="coins">0</span></div>
+<div class="money">💎 <span id="diamonds">0</span></div>
  </div>
 </header>
 
@@ -304,6 +304,40 @@ canvas{display:block}
 
 <script type="module">
 
+/* PORTEFEUILLE AUTOMATIQUE */
+
+let coins = 0;
+let diamonds = 0;
+
+try {
+ const wallet = JSON.parse(
+  localStorage.getItem("ninjagoWalletV2") || "null"
+ );
+
+ if(wallet){
+  coins = Number(wallet.coins) || 0;
+  diamonds = Number(wallet.diamonds) || 0;
+ }
+} catch(e) {}
+
+function updateWallet(){
+ document.getElementById("coins").textContent=coins;
+ document.getElementById("diamonds").textContent=diamonds;
+
+ localStorage.setItem("ninjagoWalletV2",JSON.stringify({
+  coins:coins,
+  diamonds:diamonds
+ }));
+}
+
+function addRewards(c,d){
+ coins+=c;
+ diamonds+=d;
+ updateWallet();
+}
+
+updateWallet();
+  
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
