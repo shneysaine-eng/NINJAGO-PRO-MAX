@@ -60,6 +60,14 @@ function notify(msg){$('generalTitle').textContent='ARMURERIE';$('generalText').
 function itemCard(item,type){const owned=(type==='weapon'?ownedWeapons:ownedArmors).includes(item.id),equipped=(type==='weapon'?equippedWeapon:equippedArmor)===item.id;const div=document.createElement('div');div.className='item';div.innerHTML=`<div class="emoji">${item.emoji}</div><strong>${item.name}</strong><p>${item.price===0?'GRATUIT':'🪙 '+item.price.toLocaleString('fr-FR')+' pièces'}</p><button class="${equipped?'equipped':''}">${equipped?'✓ ÉQUIPÉ':owned?'ÉQUIPER': 'ACHETER'}</button>`;div.querySelector('button').onclick=()=>{const list=type==='weapon'?ownedWeapons:ownedArmors;if(!list.includes(item.id)){if(coins<item.price){notify('Pas assez de pièces ! Il te faut '+(item.price-coins).toLocaleString('fr-FR')+' pièces supplémentaires.');return;}coins-=item.price;list.push(item.id);wallet();}if(type==='weapon')equippedWeapon=item.id;else equippedArmor=item.id;saveAll();applyEquipment();renderArmory();};return div;}
 function renderArmory(){$('weaponGrid').replaceChildren(...weapons.map(x=>itemCard(x,'weapon')));$('armorGrid').replaceChildren(...armors.map(x=>itemCard(x,'armor')));}
 window.showWeapons=()=>{renderArmory();$('weapons').classList.remove('hidden');};
+ const diamondCostumes = [
+ {id:'gold',name:'Tenue dorée',emoji:'🥇',price:0},
+ {id:'red',name:'Tenue rouge',emoji:'🔴',price:60},
+ {id:'black',name:'Tenue noire',emoji:'⚫',price:90},
+ {id:'blue',name:'Tenue bleue',emoji:'🔵',price:120},
+ {id:'white',name:'Tenue blanche',emoji:'⚪',price:150},
+ {id:'legend',name:'Tenue légendaire',emoji:'✨',price:300}
+];
 const colors={'Ninja Bleu':0x087bff,'Ninja Rouge':0xd82929,'Ninja Blanc':0xe9f1ff,'Ninja Noir':0x263344,'Ninja Doré':0xd8aa13};
 let character='Ninja Doré';
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x5591ae);scene.fog=new THREE.Fog(0x5591ae,20,65);
