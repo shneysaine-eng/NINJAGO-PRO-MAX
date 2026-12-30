@@ -100,6 +100,36 @@ button:active{transform:scale(.96)}
 .actions{display:flex;gap:6px}
 .actions button{border-radius:50%;width:58px;height:58px;padding:3px;font-size:10px}
 .actions .hit{width:75px;height:75px;background:#d82b19}
+ 
+.setting{
+ display:flex;
+ width:100%;
+ justify-content:space-between;
+ align-items:center;
+ padding:12px;
+ margin:8px 0;
+ background:#183b59;
+ border:1px solid #3984ae;
+ border-radius:8px;
+ color:white;
+ font-size:14px;
+}
+.setting input{
+ accent-color:#00cfff;
+}
+.setting select{
+ color:white;
+}
+.panel h3{
+ color:#44dfff;
+ font-size:13px;
+ margin-top:15px;
+}
+#settings .panel{
+ max-height:85vh;
+ overflow-y:auto;
+ }
+ 
 </style>
 </head>
 
@@ -130,7 +160,7 @@ button:active{transform:scale(.96)}
  <div class="right">
   <button onclick="info('MESSAGES')">✉ MESSAGES</button>
   <button onclick="info('AMIS')">👥 AMIS</button>
-  <button onclick="info('OPTIONS')">⚙ OPTIONS</button>
+  <button onclick="openSettings()">⚙ OPTIONS</button>
  </div>
 
  <div class="playbox">
@@ -172,7 +202,76 @@ button:active{transform:scale(.96)}
  </div>
 </div>
 
-<div id="fight" class="hidden">
+<!-- PARAMÈTRES DU JEU -->
+<div id="settings" class="overlay hidden">
+ <div class="panel">
+  <h2>⚙ PARAMÈTRES</h2>
+
+  <h3>🎮 GRAPHISMES</h3>
+  <select id="quality" class="setting">
+   <option value="low">Faible</option>
+   <option value="medium" selected>Moyen</option>
+   <option value="high">Élevé</option>
+   <option value="ultra">Ultra</option>
+  </select>
+
+  <h3>🔊 AUDIO</h3>
+  <label class="setting">
+   Musique
+   <input type="checkbox" id="music" checked>
+  </label>
+  <label class="setting">
+   Effets sonores
+   <input type="checkbox" id="sounds" checked>
+  </label>
+
+  <h3>🎯 COMMANDES</h3>
+  <label class="setting">
+   Sensibilité
+   <input type="range" id="sensitivity"
+    min="1" max="10" value="5">
+  </label>
+  <h3>📷 CAMÉRA</h3>
+  <label class="setting">
+   Sensibilité caméra
+   <input type="range" id="cameraSensitivity"
+    min="1" max="10" value="5">
+  </label>
+
+  <h3>🌍 LANGUE</h3>
+  <select id="language" class="setting">
+   <option value="fr">Français</option>
+   <option value="en">English</option>
+   <option value="es">Español</option>
+  </select>
+
+  <h3>📳 AUTRES</h3>
+  <label class="setting">
+   Vibrations
+   <input type="checkbox" id="vibration" checked>
+  </label>
+
+  <button onclick="saveSettings()" style="width:100%;margin-top:15px">
+   💾 SAUVEGARDER
+  </button>
+
+  <button onclick="resetSettings()" style="width:100%;margin-top:8px">
+   🔄 RÉINITIALISER
+  </button>
+
+  <button class="close" onclick="hide('settings')">
+   RETOUR AU JEU
+  </button>
+ </div>
+</div>
+
+<div id="fight" 
+  <button class="close" onclick="hide('settings')">
+   RETOUR AU JEU
+  </button>
+ </div>
+</div>
+class="hidden">
  <div class="hud">
   <div>NINJA<div class="bar"><div class="fill" id="hp"></div></div></div>
   <div>ADVERSAIRE<div class="bar"><div class="fill" id="ehp" style="background:red"></div></div></div>
@@ -662,6 +761,94 @@ window.addEventListener('resize',()=>{
  camera.updateProjectionMatrix();
  renderer.setSize(innerWidth,innerHeight);
 });
+ 
+/* PARAMÈTRES NINJAGO PRO MAX */
+
+const defaults = {
+ quality:"medium",
+ music:true,
+ sounds:true,
+ sensitivity:5,
+ cameraSensitivity:5,
+ language:"fr",
+ vibration:true
+};
+
+let gameSettings = {...defaults};
+
+try {
+ const saved = localStorage.getItem("ninjagoSettings");
+ if(saved) gameSettings = {...defaults,...JSON.parse(saved)};
+} catch(e) {
+ gameSettings = {...defaults};
+}
+
+function openSettings(){
+ document.getElementById("settings").classList.remove("hidden");
+
+ document.getElementById("quality").value=gameSettings.quality;
+ document.getElementById("music").checked=gameSettings.music;
+ document.getElementById("sounds").checked=gameSettings.sounds;
+ document.getElementById("sensitivity").value=gameSettings.sensitivity;
+ document.getElementById("cameraSensitivity").value=gameSettings.cameraSensitivity;
+ document.getElementById("language").value=gameSettings.language;
+ document.getElementById("vibration").checked=gameSettings.vibration;
+}
+
+window.openSettings=openSettings;
+
+window.saveSettings=function(){
+
+ gameSettings={
+  quality:document.getElementById("quality").value,
+  music:document.getElementById("music").checked,
+  sounds:document.getElementById("sounds").checked,
+  sensitivity:Number(document.getElementById("sensitivity").value),
+  cameraSensitivity:Number(document.getElementById("cameraSensitivity").value),
+  language:document.getElementById("language").value,
+  vibration:document.getElementById("vibration").checked
+ };
+
+ localStorage.setItem("ninjagoSettings",JSON.stringify(gameSettings));
+
+ applyGraphics();
+
+ alert("PARAMÈTRES SAUVEGARDÉS !");
+};
+
+function applyGraphics(){
+
+ const levels={
+  low:0.6,
+  medium:1,
+  high:1.5,
+  ultra:2
+ };
+
+ renderer.setPixelRatio(
+  Math.min(devicePixelRatio,levels[gameSettings.quality])
+ );
+
+ renderer.shadowMap.enabled=gameSettings.quality!=="low";
+
+ renderer.setSize(innerWidth,innerHeight);
+}
+
+window.resetSettings=function(){
+
+ gameSettings={...defaults};
+
+ localStorage.removeItem("ninjagoSettings");
+
+ openSettings();
+ applyGraphics();
+
+ alert("PARAMÈTRES RÉINITIALISÉS !");
+};
+
+// Appliquer les paramètres au démarrage
+applyGraphics();
+ 
 </script>
 </body>
 </html>
